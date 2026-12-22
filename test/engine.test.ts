@@ -43,6 +43,40 @@ function runTests() {
   const verifiedOp = engine.processOperation({ action: "paid_execution" }, receipt);
   assert.strictEqual(verifiedOp.status, "VERIFIED");
 
+  // Test 4: Boundary checks for receipt validation
+  const expiredRequirement: X402PaymentRequirement = {
+    ...requirement,
+    nonce: "nonce-expired",
+    expiry: Date.now() - 1000,
+  };
+  const expiredReceipt = handler.generateReceipt(expiredRequirement);
+  assert.strictEqual(
+    handler.verifyReceipt(expiredReceipt, expiredRequirement),
+    false,
+    "expired receipt should not verify"
+  );
+
+  const mismatchedRequirement: X402PaymentRequirement = {
+    ...requirement,
+    nonce: "nonce-mismatch",
+    amount: 500001n,
+  };
+  assert.strictEqual(
+    handler.verifyReceipt(receipt, mismatchedRequirement),
+    false,
+    "receipt should not verify against a requirement with a different amount"
+  );
+
+  const emptyNonceRequirement: X402PaymentRequirement = {
+    ...requirement,
+    nonce: "",
+  };
+  assert.strictEqual(
+    handler.verifyReceipt(receipt, emptyNonceRequirement),
+    false,
+    "receipt should not verify against an empty nonce requirement"
+  );
+
   const stats = engine.getStats();
   assert.strictEqual(stats.totalRecords, 2);
   assert.strictEqual(stats.verifiedCount, 1);
