@@ -81,6 +81,17 @@ const result = engine.processOperation({
 console.log("Execution Digest:", result.payloadDigest);
 ```
 
+### ⚠️ Configuration Validation
+
+The engine validates its inputs defensively before any network call is attempted. Invalid configuration fails fast with a descriptive error instead of surfacing later as an opaque RPC failure:
+
+* `agentId` and `accountAddress` must be non-empty strings.
+* `rpcEndpoint` must be a well-formed `http(s)` URL.
+* `timeoutMs` must be a finite, positive number.
+* `settlementThreshold` must be a non-negative `bigint`.
+* The private key passed to the constructor must be a non-empty string.
+* `processOperation` requires a non-empty `action` string; `parameters` defaults to `{}` when omitted.
+
 ---
 
 ## 🧪 Testing
@@ -98,3 +109,4 @@ All core state transitions and x402 payment handshakes are fully covered with de
 ## 📄 License
 
 This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details. Built with ❤️ for the KiteAI Autonomous Economy.
+
