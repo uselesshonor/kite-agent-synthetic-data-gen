@@ -2,6 +2,9 @@ import crypto from "crypto";
 import { AgentConfig, ExecutionRecord, X402Receipt } from "../types";
 import { X402PaymentHandler } from "../x402/client";
 
+const VERIFIED_STATUS = "VERIFIED" as const;
+const PENDING_STATUS = "PENDING" as const;
+
 /**
  * AgentSyntheticDataGen
  * Differential Privacy Preserving Synthetic Dataset Synthesizer and Evaluator
@@ -27,7 +30,7 @@ export class AgentSyntheticDataGen {
 
     const record: ExecutionRecord = {
       id,
-      status: receipt ? "VERIFIED" : "PENDING",
+      status: receipt ? VERIFIED_STATUS : PENDING_STATUS,
       timestamp: Date.now(),
       payloadDigest: digest,
       receipt,
@@ -49,7 +52,7 @@ export class AgentSyntheticDataGen {
     return { totalRecords: this.records.size, verifiedCount: verified };
   }
 
-  private isVerified(record: ExecutionRecord): boolean {
-    return record.status === "VERIFIED";
+  private isVerified(record: ExecutionRecord): record is ExecutionRecord & { status: typeof VERIFIED_STATUS } {
+    return record.status === VERIFIED_STATUS;
   }
 }
