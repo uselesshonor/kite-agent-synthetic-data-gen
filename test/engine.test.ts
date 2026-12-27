@@ -77,6 +77,16 @@ function runTests() {
     "receipt should not verify against an empty nonce requirement"
   );
 
+  const mismatchedPayeeRequirement: X402PaymentRequirement = {
+    ...requirement,
+    payee: "0x3333333333333333333333333333333333333333",
+  };
+  assert.strictEqual(
+    handler.verifyReceipt(receipt, mismatchedPayeeRequirement),
+    false,
+    "receipt should not verify against a requirement with a different payee"
+  );
+
   const stats = engine.getStats();
   assert.strictEqual(stats.totalRecords, 2);
   assert.strictEqual(stats.verifiedCount, 1);
