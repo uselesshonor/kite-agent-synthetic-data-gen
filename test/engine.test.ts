@@ -3,6 +3,15 @@ import { AgentSyntheticDataGen } from "../src/core/engine";
 import { X402PaymentHandler } from "../src/x402/client";
 import { X402PaymentRequirement } from "../src/types";
 
+function assertReceiptRejected(
+  handler: X402PaymentHandler,
+  receipt: ReturnType<X402PaymentHandler["generateReceipt"]>,
+  requirement: X402PaymentRequirement,
+  message: string
+): void {
+  assert.strictEqual(handler.verifyReceipt(receipt, requirement), false, message);
+}
+
 function runTests() {
   console.log("Running test suite for kite-agent-synthetic-data-gen...");
 
@@ -50,9 +59,10 @@ function runTests() {
     expiry: Date.now() - 1000,
   };
   const expiredReceipt = handler.generateReceipt(expiredRequirement);
-  assert.strictEqual(
-    handler.verifyReceipt(expiredReceipt, expiredRequirement),
-    false,
+  assertReceiptRejected(
+    handler,
+    expiredReceipt,
+    expiredRequirement,
     "expired receipt should not verify"
   );
 
@@ -61,9 +71,10 @@ function runTests() {
     nonce: "nonce-mismatch",
     amount: 500001n,
   };
-  assert.strictEqual(
-    handler.verifyReceipt(receipt, mismatchedRequirement),
-    false,
+  assertReceiptRejected(
+    handler,
+    receipt,
+    mismatchedRequirement,
     "receipt should not verify against a requirement with a different amount"
   );
 
@@ -71,9 +82,10 @@ function runTests() {
     ...requirement,
     nonce: "",
   };
-  assert.strictEqual(
-    handler.verifyReceipt(receipt, emptyNonceRequirement),
-    false,
+  assertReceiptRejected(
+    handler,
+    receipt,
+    emptyNonceRequirement,
     "receipt should not verify against an empty nonce requirement"
   );
 
@@ -81,9 +93,10 @@ function runTests() {
     ...requirement,
     payee: "0x3333333333333333333333333333333333333333",
   };
-  assert.strictEqual(
-    handler.verifyReceipt(receipt, mismatchedPayeeRequirement),
-    false,
+  assertReceiptRejected(
+    handler,
+    receipt,
+    mismatchedPayeeRequirement,
     "receipt should not verify against a requirement with a different payee"
   );
 
