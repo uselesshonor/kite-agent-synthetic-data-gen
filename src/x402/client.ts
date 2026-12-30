@@ -32,7 +32,8 @@ export class X402PaymentHandler {
    *
    * @param headerValue Raw `WWW-Authenticate` header value.
    * @returns Parsed payment requirement.
-   * @throws Error If the header value is empty or whitespace-only.
+   * @throws Error If the header value is empty or whitespace-only, or if an
+   *   attribute is malformed or has an invalid numeric value.
    */
   public parseChallenge(headerValue: string): X402PaymentRequirement {
     if (!headerValue || headerValue.trim().length === 0) {
@@ -47,12 +48,40 @@ export class X402PaymentHandler {
     };
 
     for (const part of parts) {
-      const [key, val] = part.split("=").map((v) => v.trim().replace(/^"|"$/g, ""));
+      if (part.length === 0) continue;
+
+      const separatorIndex = part.indexOf("=");
+      if (separatorIndex <= 0) {
+        throw new Error(`Malformed X402 challenge attribute: "${part}"`);
+      }
+
+      const key = part.slice(0, separatorIndex).trim();
+      const val = part
+        .slice(separatorIndex + 1)
+        .trim()
+        .replace(/^"|"$/g, "");
+
+      if (key.length === 0 || val.length === 0) {
+        throw new Error(`Malformed X402 challenge attribute: "${part}"`);
+      }
+
       if (key === "payee") result.payee = val;
-      if (key === "amount") result.amount = BigInt(val);
+      if (key === "amount") {
+        try {
+          result.amount = BigInt(val);
+        } catch {
+          throw new Error(`Invalid X402 challenge amount: "${val}"`);
+        }
+      }
       if (key === "token") result.tokenAddress = val;
       if (key === "nonce") result.nonce = val;
-      if (key === "expiry") result.expiry = parseInt(val, 10);
+      if (key === "expiry") {
+        const expiry = Number.parseInt(val, 10);
+        if (!Number.isFinite(expiry)) {
+          throw new Error(`Invalid X402 challenge expiry: "${val}"`);
+        }
+        result.expiry = expiry;
+      }
     }
 
     return result as X402PaymentRequirement;
