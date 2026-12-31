@@ -104,6 +104,13 @@ npx ts-node test/engine.test.ts
 
 All core state transitions and x402 payment handshakes are fully covered with deterministic assertions.
 
+The suite also exercises the fail-fast edge cases documented above, including:
+
+* Empty `agentId` / `accountAddress` strings are rejected at construction time.
+* A malformed or non-`http(s)` `rpcEndpoint` throws instead of deferring to a later RPC failure.
+* Non-positive or non-finite `timeoutMs` and negative `settlementThreshold` values are rejected.
+* `processOperation` with a missing or empty `action` throws, while omitted `parameters` default to `{}`.
+
 ---
 
 ## 📄 License
