@@ -32,7 +32,8 @@ export class X402PaymentHandler {
    *
    * @param headerValue Raw `WWW-Authenticate` header value.
    * @returns Parsed payment requirement.
-   * @throws Error If the header value is empty or whitespace-only.
+   * @throws Error If the header value is empty or whitespace-only, or if the
+   *   `expiry` attribute is not a valid integer.
    */
   public parseChallenge(headerValue: string): X402PaymentRequirement {
     if (!headerValue || headerValue.trim().length === 0) {
@@ -52,7 +53,13 @@ export class X402PaymentHandler {
       if (key === "amount") result.amount = BigInt(val);
       if (key === "token") result.tokenAddress = val;
       if (key === "nonce") result.nonce = val;
-      if (key === "expiry") result.expiry = parseInt(val, 10);
+      if (key === "expiry") {
+        const expiry = parseInt(val, 10);
+        if (!Number.isFinite(expiry)) {
+          throw new Error(`X402 challenge expiry is not a valid integer: ${val}`);
+        }
+        result.expiry = expiry;
+      }
     }
 
     return result as X402PaymentRequirement;
