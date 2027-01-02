@@ -28,6 +28,11 @@ export class AgentSyntheticDataGen {
     const payloadStr = JSON.stringify(payload);
     const digest = crypto.createHash("sha256").update(payloadStr).digest("hex");
 
+    // Edge-case assertion: digest must always be a valid sha256 hex string, even for empty payloads.
+    if (!/^[0-9a-f]{64}$/.test(digest)) {
+      throw new Error("Invalid payload digest generated");
+    }
+
     const record: ExecutionRecord = {
       id,
       status: receipt ? VERIFIED_STATUS : PENDING_STATUS,
